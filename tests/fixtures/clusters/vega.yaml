@@ -1,0 +1,46 @@
+# Test fixture: a SLURM cluster whose ssh login needs a one-time password, with two grants metered in
+# GPU core-hours and no end date.
+#
+# Probes reuse an ssh ControlMaster connection that the user opened by hand; `auth_hint` replaces the
+# raw denial when that connection has closed.
+#
+# The probe reads SLURM's own `sreport -T billing` (account-level row = empty Login field) and halves
+# billing-h to GPU core-hours in the awk. The `account=*` sentinel (no row means no usage, which holds
+# for sreport) is printed only when sreport exits with success, marked by `@@OK`, so a broken probe
+# yields error rows, not a silent 0%. The site's weekly accountingreport.sh stays as `budget_cmd` for
+# manual runs.
+name: vega
+scheduler: slurm
+ssh: vega
+auth_hint: "2FA lapsed — run `ssh vega` (OTP)"
+fs_root: /ceph/hpc/home/user1
+internet:
+  login: true
+  compute: true
+
+# `ends` is unset on both grants: no site tool prints an end date, and a guessed date would either
+# hide the 30-day warning or raise a false alert.
+allocations:
+  acct1:
+    account: acct1
+    units: gpu-core-h
+    limit: 96000
+    current: true
+  acct2:
+    account: acct2
+    units: gpu-core-h
+    limit: 96000
+
+defaults:
+  partition: gpu
+
+budget_cmd: "/ceph/hpc/bin/accountingreport.sh"
+budget_probe: >-
+  { sreport -nP cluster AccountUtilizationByUser -T billing -t Hours
+  account=acct1,acct2 start=2026-01-01 end=now
+  format=Account,Login,Used 2>/dev/null && echo @@OK; }
+  | awk -F'|' '$2=="" && NF>=3 {printf "account=%s used=%.0f unit=gpu-core-h\n",$1,$3/2}
+  /^@@OK$/{ok=1}
+  END{if(ok) print "account=* used=0 unit=gpu-core-h"}'
+
+accounting: "EuroHPC GPU core-hours, MAX-form TRES: billing/h = MAX(CPUs×1, memGB×0.5, GPUs×64), core-h = billing/2. At ≤64 CPUs and ≤128 GB per GPU the bill is exactly the GPU term — 32 core-h per GPU-h. `used` is SLURM's own sreport (billing-h ÷ 2, ~1 h rollup lag); the site's weekly accountingreport.sh is the center's number, not this one."

@@ -1,0 +1,9 @@
+
+● vale  (p_acct1_gres) · nodes: current
+  NODE          STATE                  GPUS    CPUS            USERS
+  andesite-h01  mixed  ██████████  8/8 h100  64/224  full      user1, user4, user7
+  dgx1          mixed  ██████████  8/8 v100   32/80  full      user6
+  granulite     mixed  ███████░░░  2/3 h100   4/192  1 free    user5
+  schist        idle   ░░░░░░░░░░  0/8 h200   0/192  ALL FREE  -
+  slate         mixed  ██████████  1/1 h100    2/64  full      user5
+  ── 9 of 28 GPUs free across 5 node(s)

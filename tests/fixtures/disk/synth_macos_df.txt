@@ -1,0 +1,1 @@
+/dev/disk3s5   926Gi  412Gi  498Gi    46%  2196643 4881744820    0%   /System/Volumes/Data

@@ -1,0 +1,22 @@
+# A hand-written ~/.ssh/config: the two keywords the import looks at (HostName, Port), plus the
+# shapes that must not be read as an alias: a wildcard block and a Match block.
+Host borealis
+    HostName login-main.borealis.example
+    User someone
+    Port 22
+
+Host caldera-alias
+    HostName login01.caldera.example.org
+    User someone
+    IdentityFile ~/.ssh/caldera
+
+Host tundra
+    Hostname login.tundra.example
+    User someone
+
+Host *
+    ServerAliveInterval 30
+    HostName never.example
+
+Match host something
+    HostName also-never.example

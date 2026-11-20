@@ -1,0 +1,7 @@
+# Test fixture: an underscore-prefixed file, which the loader skips (templates sit next to cluster
+# files in the same directory). It holds a cluster that would otherwise load, so a loader that reads
+# it shows up in the tests.
+name: template
+scheduler: slurm
+ssh: template
+fs_root: /projects/template

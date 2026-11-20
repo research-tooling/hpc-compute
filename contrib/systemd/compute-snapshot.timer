@@ -1,0 +1,14 @@
+[Unit]
+Description=Refresh the HPC fleet snapshot every 15 minutes (hpc-compute)
+
+[Timer]
+OnCalendar=*:0/15
+Persistent=true
+# Some sites rate-limit their quota tool (Meluxina's myquota, for instance); jitter keeps the
+# probes off the exact quarter-hour, where other users' timers cluster.
+RandomizedDelaySec=30s
+AccuracySec=30s
+Unit=compute-snapshot.service
+
+[Install]
+WantedBy=timers.target

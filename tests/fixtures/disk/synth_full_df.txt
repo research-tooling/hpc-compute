@@ -1,0 +1,1 @@
+/dev/sda1              1.8T  1.7T   61G  97% /home

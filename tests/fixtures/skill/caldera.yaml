@@ -1,0 +1,54 @@
+# Synthetic cluster file of the job-submission skill — invented site, account and host names.
+# The awkward case: ssh_host is an FQDN rather than an alias, `default_chdir` and `partition_default`
+# are both null (the site derives the partition from the account and the workdir per project), and
+# the user is a member of three accounts. No quota tool at all — this site schedules on fairshare.
+name: caldera
+display_name: "Caldera (University)"
+
+account_default: cald-general
+account_alternatives: [cald-group, cald-guests]
+
+partition_default: null
+partition_alternatives: []
+
+qos_default: null
+qos_alternatives: []
+
+default_exclude: "oldnode"
+default_chdir: null
+
+login_nodes_regex: '^login[0-9]+\.caldera\.example\.org$'
+
+ssh_host: login01.caldera.example.org
+ssh_port: 22
+
+internet:
+  login: true
+  compute: true
+
+wallclock_max_hours: 168
+wallclock_default_hours: 4
+
+cpus_per_task_default: 8
+mem_default: "32G"
+soft_concurrent_gpu_max: 4
+
+quota_command: null
+quota_parser: null
+
+env_strategy: uv
+
+gpu_types_per_node:
+  bignode:  {gpus: 8, model: H100, vram_gb: 80, cpus_per_node: 224, ram_gb: 2048, owner: FACULTY, cuda: "12.0"}
+  oldnode:  {gpus: 8, model: V100, vram_gb: 16, cpus_per_node: 80,  ram_gb: 500,  owner: FACULTY, cuda: "12.2", note: "16 GB VRAM — never target"}
+  smallnode: {gpus: 1, model: H100, vram_gb: 80, cpus_per_node: 64, ram_gb: 500,  owner: GROUP, cuda: "12.5"}
+
+constraint_aliases:
+  H100: "nvidia-h100"
+
+account_to_partition_hint:
+  cald-general: p_general
+  cald-group: p_group
+
+notes: |
+  No node-hour quota; scheduling is fairshare. The account auto-routes the partition.

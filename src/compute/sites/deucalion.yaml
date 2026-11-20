@@ -1,0 +1,52 @@
+# deucalion — MACC / FCCN (EuroHPC), Portugal. SLURM.
+# Save as ~/.config/compute/clusters/deucalion.yaml, add an ssh alias `deucalion` (login.deucalion.macc.fccn.pt)
+# to ~/.ssh/config, fill in every value listed here, then run `hpc doctor`:
+#   YOUR-PROJECT  your SLURM account (allocation key, account, fs_root)
+# `limit:` is commented out: `billing` prints your grant's size.
+# Docs: https://docs.deucalion.macc.fccn.pt/deucalion/
+#
+# Access is intermittent: the ssh login certificate lasts about 10 h and is renewed only through a web and
+# 2FA flow, so `hpc` shows the server as unreachable for days at a time. That is not a broken config.
+# `status: access_expired` is not the way to record it: that hides the server from every command, where an
+# unreachable row only reports it offline.
+name: deucalion
+scheduler: slurm
+ssh: deucalion
+# Shown first on the unreachable row when a probe fails with ssh "Permission denied", which here means
+# the certificate has lapsed.
+auth_hint: "login cert lapsed (~10 h) — renew via the 2FA web flow"
+fs_root: /projects                 # site projects-root; each allocation below names its own subdir
+
+internet:
+  login: true                # login nodes reach GitHub/HF and run post-hoc `wandb sync`
+  compute: false             # air-gapped compute -> jobs need WANDB_MODE=offline, HF_HUB_OFFLINE=1, UV_OFFLINE=1
+
+# One EuroHPC grant. `billing` prints every account you have, so further grants are further entries
+# here; keep exactly one `current: true`.
+allocations:
+  YOUR-PROJECT:
+    account: YOUR-PROJECT
+    fs_root: /projects/YOUR-PROJECT   # your project directory under /projects
+    units: node-h
+    # limit:                          # not needed: `billing` prints the grant's size, which takes precedence
+    current: true
+    # ends: YYYY-MM-DD                # your grant's end date; leave it out until the grant letter gives one
+
+# The partitions are dev-/normal- prefixed; the spec sheet's "a100-40"/"a100-80" are node types.
+defaults:
+  partition: normal-a100-40  # what `hpc nodes deucalion` shows without a `node_overview:`
+
+budget_cmd: "COLUMNS=200 billing"
+# `billing` prints one box-drawing row per account: │ <account> │ <used h> │ <limit h> │ <used %> │.
+# Normalize the light `│` to `|` and split on it — the header row uses heavy `┃` and the border
+# rows no `│` at all, so both self-exclude (NF too small). Emit account/used/limit per data row.
+budget_probe: >-
+  COLUMNS=200 billing 2>/dev/null | sed 's/│/|/g' | awk -F'|' 'NF>=5
+  {a=$2; gsub(/ /,"",a); u=$3; l=$4; gsub(/[ ,]/,"",u); gsub(/[ ,]/,"",l);
+  if(a!="" && u ~ /^[0-9]/) printf "account=%s used=%s limit=%s unit=node-h\n", a, u, l}'
+accounting: "EuroHPC node-h, one limit per account. The site allocates every GPU job a quarter node (32 CPUs): 1 GPU-h bills 1 node-h (= 32 CPU-h) regardless of the request."
+
+# --- node reference ------------------------------------------------------------------------------
+# a100-40: 17 nodes, 4x A100 40 GB, 128 cores, 484 G  (dev-a100-40 / normal-a100-40)
+# a100-80: 16 nodes, 4x A100 80 GB, 128 cores, 484 G  (dev-a100-80 / normal-a100-80)
+# Partitions are OverSubscribe=NO (not exclusive): one GPU per task, SLURM packs the rest of the node.

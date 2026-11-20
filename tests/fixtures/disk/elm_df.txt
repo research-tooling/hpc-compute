@@ -1,0 +1,1 @@
+10.0.0.1:/export/home  984G  426G  518G  46% /export/home

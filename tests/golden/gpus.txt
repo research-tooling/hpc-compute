@@ -1,0 +1,11 @@
+
+● elm  (elm) · gpus: current
+   GPU                         MEM
+   gpu0  █░░░░░░░░░    7%  2.9/40G  37G free  util  85%
+   gpu1  █░░░░░░░░░    2%  0.8/40G  39G free  util  25%
+   users: user3 3.6G
+
+● oak  (oak) · gpus: current
+   GPU                       MEM
+   gpu0  █░░░░░░░░░    0%  0/40G  40G free  util   0%  FREE
+   gpu1  █░░░░░░░░░    0%  0/40G  40G free  util   0%  FREE

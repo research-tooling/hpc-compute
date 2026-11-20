@@ -1,0 +1,5 @@
+gnode1|mixed-|20/204/0/224|gpu:8|gpu:2|
+gnode2|mixed-|60/164/0/224|gpu:7,gpu_biz:1|gpu:7,gpu_biz:0|
+@@JOBS
+gnode1|user1
+gnode2|user2

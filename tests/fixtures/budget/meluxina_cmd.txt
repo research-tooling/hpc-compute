@@ -1,0 +1,15 @@
+[1m                                                   COMPUTE ALLOCATIONS FOR CURRENT MONTH                                                    [0m
+[1m                                                   COMPUTE USAGE FROM  2026-01-25 to NOW                                                    [0m
+
+[1mProject                              CPU node-hours             GPU node-hours            FPGA node-hours           LargeMem node-hours[0m
+[1m                                   Used   Max   %used         Used   Max   %used         Used   Max   %used         Used   Max   %used       [0m
+p1                             0                   [0m       60    140   [92m 42.9%  [0m       0                   [0m       0                   [0m    
+p2                             0                   [0m       35    140   [92m 25.0%  [0m       0                   [0m       0                   [0m    
+
+                                                         [1mDATA ALLOCATIONS[0m
+                                                          
+ [1mDatapath[0m                                      [1mData GiB[0m                           [1mNo. Files[0m
+                                     [1m  Used |   Max   | Use%[0m        [1m     Used |     Max    | Use%[0m
+/home/users/user001                       9 |     100 | [92m  9%[0m            50771 |     100000 | [92m 50%[0m
+/project/home/p2                     0 |     500 | [92m  0%[0m                1 |    1000000 | [92m  0%[0m
+/project/home/p1                    40 |     500 | [92m  8%[0m            83742 |    1000000 | [92m  8%[0m

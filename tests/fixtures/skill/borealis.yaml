@@ -1,0 +1,58 @@
+# Synthetic cluster file of the job-submission skill — invented site, account and host names.
+# Modeled on the shape of the slurm-experiments skill's cluster files: one EuroHPC-style development
+# grant, an ssh_host that is already an ~/.ssh/config alias, a metered quota with a named parser,
+# and a two-node GPU partition (small enough that a per-node table is worth suggesting).
+name: borealis
+display_name: "Borealis GPU (SynthHPC)"
+
+account_default: synth-dev-2026a01-042
+account_alternatives: []
+
+partition_default: main
+partition_alternatives: []
+
+qos_default: synth-dev-2026a01-042
+qos_alternatives: [2cpu-single-host]
+
+default_exclude: ""
+default_chdir: "/scratch/projects/{account}/"
+
+login_nodes_regex: '^login-main$'
+
+ssh_host: borealis
+ssh_port: 22
+
+internet:
+  login: true
+  compute: true
+
+wallclock_max_hours: 4
+wallclock_default_hours: 4
+
+cpus_per_task_default: 16
+mem_default: "64G"
+soft_concurrent_gpu_max: null
+
+quota_command: "module load accountcheck && accountcheck {account} --json"
+quota_parser: "borealis_accountcheck"
+quota_command_shell: true
+quota_unit: "billing-hours"
+
+billing:
+  per_thread: 0.035714286
+  per_gb: 0.25
+  per_gpu: 1.0
+
+env_strategy: uv
+
+gpu_types_per_node:
+  main: {gpus: 8, model: H200, vram_gb: 141, owner: shared, nodes: 2, cpus_per_node: 224, ram_gb: 2015, note: "gpu[1-2]; OverSubscribe=FORCE:4"}
+
+constraint_aliases: {}
+
+account_to_partition_hint:
+  synth-dev-2026a01-042: main
+
+notes: |
+  Billing: cost is a weighted sum of allocated resources; memory dominates.
+  Filesystem: $HOME is quota-boxed at 2 GB — everything lives under /scratch/projects.

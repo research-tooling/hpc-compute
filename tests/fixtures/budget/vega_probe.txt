@@ -1,0 +1,3 @@
+account=acct1 used=64000 unit=gpu-core-h
+account=acct2 used=12000 unit=gpu-core-h
+account=* used=0 unit=gpu-core-h

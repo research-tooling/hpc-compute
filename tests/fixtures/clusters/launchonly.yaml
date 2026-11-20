@@ -1,0 +1,17 @@
+# Test fixture: a cluster file that holds only keys of the job-submission skill, none of which this tool reads.
+# It still loads (the name falls back to the filename, ssh to the name), and every key below lands in
+# ClusterConfig.ignored_keys instead of raising an error or being reported at load time.
+transfer_node: null
+cuda_module: CUDA/12.1.1
+cuda_home: /usr/local/cuda
+module_init: /etc/profile.d/modules.sh
+unset_slurm_env: true
+umask: "007"
+uv_bin: "$HOME/.local/bin/uv"
+env_build_wrapper: >-
+  srun --account={account} --partition={partition} --cpus-per-task=8 bash -lc {cmd}
+max_gpus_per_job: 4
+min_cpus_per_gpu: 20
+partitions: [a, b]
+partition_time_caps:
+  a: "04:00:00"

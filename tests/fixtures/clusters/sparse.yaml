@@ -1,0 +1,3 @@
+# Test fixture: a sparse file, an ssh alias and nothing else. It loads with defaults (name from the
+# filename, slurm assumed, no grants, no budget probe) instead of failing.
+ssh: sparse-alias

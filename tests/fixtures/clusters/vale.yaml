@@ -1,0 +1,76 @@
+# Test fixture: a SLURM cluster scheduled by fairshare, with two accounts and a node table.
+# The ssh alias `vale` reaches the cluster's login node.
+#
+# There is no node-hour budget: scheduling is by fairshare, job age and job size, so `hpc budget vale`
+# reports the fairshare factor per account (1.0 = unused, 0 = heavy use), not hours remaining.
+name: vale
+scheduler: slurm
+ssh: vale
+
+# An absolute $HOME on NFS, visible on every node, with no quota. SLURM does not expand "~" in
+# #SBATCH --output, so a tilde here would create a literal "~" directory full of logs.
+# (Node-local scratch directories and /tmp cannot be a project base.)
+fs_root: /nfs/home/user1
+
+internet:
+  login: true                # login node reaches GitHub and Hugging Face
+  compute: true              # compute nodes too, so jobs need no HF_HUB_OFFLINE=1
+transfer_node: null
+
+# No CUDA module: CUDA is installed system-wide on the compute nodes (versions in the node table
+# below), so jobs export CUDA_HOME instead.
+cuda_module: null
+cuda_home: /usr/local/cuda
+module_init: /etc/profile.d/modules.sh   # modulefiles exist only on compute nodes and need this sourced
+
+# Two SLURM accounts. `acct1` is the default and reaches all five nodes; `acct2` reaches three of
+# them (granulite, schist, slate) through a partition of higher priority tier, so a job in the shared
+# partition never requeues it.
+allocations:
+  acct1:
+    account: acct1
+    fs_root: /nfs/home/user1
+    current: true
+    # no `ends` or `limit`: usage is not metered, so there is no grant to run out.
+  acct2:
+    account: acct2
+    fs_root: /nfs/home/user1
+
+partitions:
+  - p_acct1               # shared, CPU only; GPU jobs go to p_acct1_gres
+  - p_acct1_gres          # shared, GPU jobs (chosen automatically when --gres is set)
+  - p_vale                # andesite-h01 and dgx1 only
+  - p_acct2               # granulite, schist and slate only
+
+defaults:
+  partition: p_acct1_gres
+  gres: gpu:1
+  cpus_per_task: 8
+  mem: 32G                   # without --mem a job can land on the 8192 MB/node site default and run out of memory
+  nodes: 1
+  ntasks: 1
+
+max_gpus_per_job: 4          # site policy cap, not enforced by the scheduler
+node_overview: [p_acct1_gres]   # few nodes, so `hpc nodes` and `hpc info -d` show a per-node table
+
+budget_cmd: "sshare -U -n -o Account%14,User%14,RawUsage%12,FairShare%10"
+# One call prints every association, including the site's `low` account, which is ignored because
+# it is not listed under `allocations:`.
+budget_probe: >-
+  sshare -n -P -U -o Account,FairShare 2>/dev/null | awk -F'|'
+  '{a=$1; f=$2; gsub(/ /,"",a); gsub(/ /,"",f);
+  if(a!="" && f ~ /^[0-9]/) printf "account=%s fairshare=%s\n", a, f}'
+accounting: "no quota — fairshare priority (RawUsage over ~2 weeks), not hours."
+
+umask: "022"                 # a group-writable $HOME makes sshd refuse public-key login
+
+# --- node reference ------------------------------------------------------------------------------
+# An invented five-node cluster; the GPU counts and CPU totals match `nodes/vale_sinfo.txt`.
+# node            GPUs        CPUs   partitions
+# schist          8x H200     192    p_acct2, p_acct1*
+# granulite       3x H100     192   p_acct2, p_acct1*
+# slate           1x H100      64    p_acct2, p_acct1*
+# andesite-h01    8x H100     224    p_vale, p_acct1*
+# dgx1            8x V100      80    p_vale, p_acct1*
+# GPU isolation can differ between the nodes of one cluster, so a job cannot derive
+# CUDA_VISIBLE_DEVICES from nvidia-smi.

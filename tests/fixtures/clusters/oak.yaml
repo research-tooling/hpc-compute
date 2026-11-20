@@ -1,0 +1,18 @@
+# Test fixture: a GPU workstation with no scheduler, which shares its home filesystem with `elm`.
+#
+# `scheduler: none` routes every workstation code path (nvidia-smi instead of squeue, `df -h $HOME`
+# instead of a budget command). `local: true` does not belong here: it would probe whatever machine
+# runs `hpc` instead of oak. When `hpc` runs on oak itself, the hostname match in `config.is_local`
+# already sends this row through a local shell, with no ssh and no flag.
+name: oak
+scheduler: none
+ssh: oak
+internet: {login: true, compute: true}
+fs_root: "~"                 # a tilde is fine on a workstation: no #SBATCH line has to expand it
+accounting: "no allocation — the limit is disk headroom on the shared home, and whoever is already on the GPUs."
+
+# --- hardware -------------------------------------------------------------------------------------
+# GPUs: 2x NVIDIA A100-PCIE-40GB (40960 MiB each)
+# CPU:  48 cores          RAM: 629 G
+# Disk: $HOME is one NFS export that oak and elm both mount, so `hpc budget` shows the same disk
+#       numbers for both, and filling it on one fills it on the other.

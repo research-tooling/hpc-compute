@@ -1,0 +1,12 @@
+2026-08-05T12:00:00
+@@ME
+user1
+@@ALL
+900001|PENDING|0:00|1|(AssocMaxJobsLimit)|Unknown|1|gpu|acct1|user1|4:45:00|gres/gpu:1|N/A|job1
+900002|PENDING|0:00|2|(Priority)|Unknown|1|gpu|acct1|user1|4:45:00|gres/gpu:a100:4|N/A|job2
+900003|PENDING|0:00|1|(Resources)|N/A|1|dev|acct1|user1|Partition_Limit|N/A|N/A|job3
+900004|RUNNING|2:15:00|1|node01|2026-08-05T09:45:00|1|gpu|acct1|user1|4:45:00|gres/gpu:1|2026-08-05T14:30:00|job4
+900005|PENDING|0:00|1|(Priority)|N/A|1|gpu|acct9|user9|1-00:00:00|N/A|N/A|job9
+900006|PENDING|0:00|1|(Priority)|N/A|500|dev|acct9|user9|1-00:00:00|N/A|N/A|job9
+900007|PENDING|0:00|1|(Priority)|N/A|100|dev|acct9|user9|1-00:00:00|N/A|N/A|job9
+900008|RUNNING|18:00:00|1|node02|2026-08-04T18:00:00|1|gpu|acct9|user9|1-00:00:00|gres/gpu:1|2026-08-05T18:00:00|job9

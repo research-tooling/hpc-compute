@@ -1,0 +1,70 @@
+[1mHPC OVERVIEW[0m
+
+[2mSERVER     STATUS   AGE  RUN  PEND      NEXT  FREE CAPACITY          REMAINING[0m
+deucalion  [32monline[0m   [2mnow[0m   [32m14[0m     [33m4[0m    [33m~1h23m[0m  [2mn/a[0m                    [32m███████[0m[2m░[0m 3.1k node-h (default 1.4k)
+meluxina   [32monline[0m   [2mnow[0m    [32m0[0m     [33m0[0m         [2m-[0m  [2mn/a[0m                    [32m█████[0m[2m░░░[0m 185 node-h (default 80)
+vale       [32monline[0m   [2mnow[0m    [32m5[0m     [33m1[0m  [33mslot~22m[0m  [32m███[0m[2m░░░░░[0m [32m9 of 28 GPUs[0m  [33m██[0m[2m░░░░░░[0m [33mfairshare 0.250 (default of 2)[0m
+elm        [32monline[0m   [2mnow[0m    [32m0[0m     [33m0[0m         [2m-[0m  [32m███████[0m[2m░[0m [32m76G of 80G[0m    [32m████[0m[2m░░░░[0m disk 518G free
+oak        [32monline[0m   [2mnow[0m    [32m0[0m     [33m0[0m         [2m-[0m  [32m████████[0m [32m80G of 80G[0m    [32m████[0m[2m░░░░[0m disk 518G free
+[1m── 19 running · 5 pending across 5 server(s)[0m
+
+[1mdeucalion[0m[2m · jobs: current[0m
+  [2mJOBID            STATE    TIME         NODES  STARTS   QUEUE  NAME / REASON[0m
+  9713599_[0-119]  [33mPENDING[0m  -            1      [31m~38h53m[0m  [2m?/96[0m   job1  (Priority)
+  4399521_168      [32mRUNNING[0m  8m/3h00m     1      -        -      job2  gnx908
+  4399521_167      [32mRUNNING[0m  18m/3h00m    1      -        -      job2  gnx908
+  4399521_166      [32mRUNNING[0m  28m/3h00m    1      -        -      job2  gnx912
+  4399521_165      [32mRUNNING[0m  35m/3h00m    1      -        -      job2  gnx895
+  4399521_164      [32mRUNNING[0m  52m/3h00m    1      -        -      job2  gnx895
+  4399521_163      [32mRUNNING[0m  55m/3h00m    1      -        -      job2  gnx911
+  4399521_162      [32mRUNNING[0m  59m/3h00m    1      -        -      job2  gnx884
+  4399521_160      [32mRUNNING[0m  1h02m/3h00m  1      -        -      job2  gnx911
+  4399521_161      [32mRUNNING[0m  1h02m/3h00m  1      -        -      job2  gnx912
+[2m  … and 8 more (hpc jobs deucalion --all)[0m
+[2m  ── 14 running · 4 pending · 14 node(s) held · next ~1h23m[0m
+
+[1mvale[0m[2m · jobs: current[0m
+  [2mJOBID           STATE    TIME        NODES  STARTS    QUEUE  NAME / REASON[0m
+  861087_[5-9%5]  [33mPENDING[0m  -           1      [2mslot~22m[0m  1/17   job5  (JobArrayTaskLimit)
+  861087_4        [32mRUNNING[0m  1d8h/1d20h  1      -         -      job5  andesite-h01
+  861087_3        [32mRUNNING[0m  1d8h/1d20h  1      -         -      job5  andesite-h01
+  861087_2        [32mRUNNING[0m  1d8h/1d20h  1      -         -      job5  andesite-h01
+  861087_1        [32mRUNNING[0m  1d8h/1d20h  1      -         -      job5  andesite-h01
+  861087_0        [32mRUNNING[0m  1d8h/1d20h  1      -         -      job5  andesite-h01
+[2m  ── 5 running · 1 pending · 5 node(s) held · next slot frees ~22m[0m
+
+[1m● vale[0m  (p_acct1_gres) · nodes: current
+  [2mNODE          STATE                  GPUS    CPUS            USERS[0m
+  andesite-h01  [31mmixed[0m  [31m██████████[0m  8/8 h100  64/224  [31mfull[0m      user1, user4, user7
+  dgx1          [31mmixed[0m  [31m██████████[0m  8/8 v100   32/80  [31mfull[0m      user6
+  granulite     [2mmixed[0m  ███████[2m░░░[0m  2/3 h100   4/192  1 free    user5
+  schist        [32midle[0m   [2m░░░░░░░░░░[0m  0/8 h200   0/192  [32;1mALL FREE[0m  [2m-[0m
+  slate         [31mmixed[0m  [31m██████████[0m  1/1 h100    2/64  [31mfull[0m      user5
+[2m  ── 9 of 28 GPUs free across 5 node(s)[0m
+
+[1melm[0m[2m · gpus: current[0m
+[2m  others: user3 3.6G (6p)[0m
+[2m  ── none of yours · 6 other proc(s) from 1 user(s) (3.6G) · [32m76G free of 80G[0m[0m
+
+● elm  (elm) · gpus: current
+   [2mGPU                         MEM[0m
+   gpu0  █[2m░░░░░░░░░[0m    7%  2.9/40G  [2m37G free[0m  util  85%
+   gpu1  [32m█[0m[2m░░░░░░░░░[0m    2%  0.8/40G  [32m39G free[0m  util  25%
+
+● oak  (oak) · gpus: current
+   [2mGPU                       MEM[0m
+   gpu0  [32m█[0m[2m░░░░░░░░░[0m    0%  0/40G  [32m40G free[0m  util   0%  [32;1mFREE[0m
+   gpu1  [32m█[0m[2m░░░░░░░░░[0m    0%  0/40G  [32m40G free[0m  util   0%  [32;1mFREE[0m
+
+[2mSERVER     GRANT                  REMAINING          USAGE[0m
+deucalion  proj1 ●                1.4k node-h (80%)  [32m██[0m[2m░░░░░░░░[0m   20%  360/1.8k node-h
+           proj2                  1.7k node-h (95%)  [32m█[0m[2m░░░░░░░░░[0m    5%  90/1.8k node-h
+           [2mtotal (across grants)[0m  3.1k node-h        [32m█[0m[2m░░░░░░░░░[0m   12%  450/3.6k node-h
+meluxina   p1 ●                   80 node-h (57%)    [32m████[0m[2m░░░░░░[0m   43%  60/140 node-h
+           p2                     105 node-h (75%)   [32m██[0m[2m░░░░░░░░[0m   25%  35/140 node-h
+           [2mtotal (across grants)[0m  185 node-h         [32m███[0m[2m░░░░░░░[0m   34%  95/280 node-h
+vale       acct1 ●                no quota           [33m████████[0m[2m░░[0m [33mfairshare 0.250 (reduced)[0m
+           acct2                  no quota           [31m█████████[0m[2m░[0m [31mfairshare 0.050 (low priority)[0m
+elm        [2m(workstation)[0m          —                  [32m█████[0m[2m░░░░░[0m  46% disk  426G/984G (518G free)
+oak        [2m(workstation)[0m          —                  [32m█████[0m[2m░░░░░[0m  46% disk  426G/984G (518G free)
+[2m── accounts: deucalion proj1 = proj1acct, proj2 = proj2acct[0m

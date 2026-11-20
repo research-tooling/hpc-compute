@@ -1,0 +1,14 @@
+{
+  "name": "hpc-compute",
+  "description": "The Claude Code skill that ships with the hpc CLI, a read-only status view of SLURM clusters and GPU workstations.",
+  "owner": {
+    "name": "research-tooling"
+  },
+  "plugins": [
+    {
+      "name": "hpc-compute",
+      "source": "./plugins/hpc-compute",
+      "description": "A Claude Code skill for reading the hpc CLI: jobs, free GPUs, remaining budget and grant end dates."
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+# Test fixture: a SLURM cluster that draws on a grant pooled with musica-vie (`pool: musica-vie`).
+# It reports its own used GPU-h with no limit and no end date; musica-vie holds both.
+#
+# The ssh certificate lasts 16 h and is issued by step-ca after a web login with 2FA, so `unreachable`
+# rows are normal between renewals and `auth_hint` replaces the raw denial.
+# The probe counts GPU-hours with `sreport -T gres/gpu`; the `account=*` sentinel is printed only when
+# sreport exits with success, marked by `@@OK`.
+name: musica-inn
+scheduler: slurm
+ssh: inn-musica
+label: "MUSICA Innsbruck (ASC, Austria)"
+auth_hint: "cert lapsed — renew the 16 h ssh certificate (step ssh certificate --context asc …, web+2FA)"
+fs_root: /data/acct1/user1
+internet:
+  login: true
+
+allocations:
+  acct1:
+    account: acct1
+    units: gpu-h
+    pool: musica-vie
+    current: true
+
+defaults:
+  partition: zen4_0768_h100x4
+
+budget_probe: >-
+  { sreport -nP cluster AccountUtilizationByUser -T gres/gpu -t Hours
+  account=acct1 start=2026-06-01 end=now
+  format=Account,Login,Used 2>/dev/null && echo @@OK; }
+  | awk -F'|' '$2=="" && NF>=3 {printf "account=%s used=%.0f unit=gpu-h\n",$1,$3}
+  /^@@OK$/{ok=1}
+  END{if(ok) print "account=* used=0 unit=gpu-h"}'
+
+accounting: "Tokens (assumed 1 token = 1 GPU-h), one pool for the project across the three MUSICA sites. `used` is this site's sreport GPU-hours (gres/gpu)."

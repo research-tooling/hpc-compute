@@ -1,0 +1,11 @@
+# Synthetic: a file of the job-submission skill that is not a SLURM cluster (no account/partition/QOS/node keys).
+# Importing it must fail with an error instead of producing a config claiming `scheduler: slurm`.
+name: notacluster
+display_name: "Somebody's workstation"
+ssh_host: notacluster
+internet:
+  login: true
+  compute: true
+env_strategy: uv
+notes: |
+  An interactive box: no scheduler, no accounts, no partitions.

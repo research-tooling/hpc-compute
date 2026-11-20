@@ -1,0 +1,10 @@
+{
+  "name": "hpc-compute",
+  "version": "0.1.0",
+  "description": "A Claude Code skill for reading the hpc CLI: jobs, free GPUs, remaining budget and grant end dates across SLURM clusters and GPU workstations.",
+  "author": {
+    "name": "Timo Klein and Andrii Shkabrii"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/research-tooling/hpc-compute"
+}

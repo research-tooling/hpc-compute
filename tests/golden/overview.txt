@@ -1,0 +1,9 @@
+HPC OVERVIEW
+
+SERVER     STATUS   AGE  RUN  PEND      NEXT  FREE CAPACITY          REMAINING
+deucalion  online   now   14     4    ~1h23m  n/a                    ███████░ 3.1k node-h (default 1.4k)
+meluxina   online   now    0     0         -  n/a                    █████░░░ 185 node-h (default 80)
+vale       online   now    5     1  slot~22m  ███░░░░░ 9 of 28 GPUs  ██░░░░░░ fairshare 0.250 (default of 2)
+elm        online   now    0     0         -  ███████░ 76G of 80G    ████░░░░ disk 518G free
+oak        online   now    0     0         -  ████████ 80G of 80G    ████░░░░ disk 518G free
+── 19 running · 5 pending across 5 server(s)

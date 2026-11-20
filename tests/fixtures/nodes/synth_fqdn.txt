@@ -1,0 +1,6 @@
+node01.cluster.example.org|allocated|64/0/0/64|gpu:a100:4(S:0-1)|gpu:a100:4(IDX:0-3)|
+node02.cluster.example.org|idle|0/64/0/64|gpu:a100:4(S:0-1)|gpu:a100:0(IDX:N/A)|
+node03.cluster.example.org|down*|0/0/64/64|(null)|(null)|
+@@JOBS
+node01|user1
+node01|user2

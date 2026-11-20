@@ -1,0 +1,68 @@
+# musica-lnz — MUSICA Linz, Austrian Scientific Computing (ASC), Austria. SLURM. Draws on the musica-vie pool.
+# Save as ~/.config/compute/clusters/musica-lnz.yaml, add an ssh alias `musica-lnz`
+# to ~/.ssh/config, fill in every value listed here, then run `hpc doctor`:
+#   YOUR-PROJECT     your SLURM account (allocation key, account, budget probe)
+#   YOUR-USER        your login (the certificate command below)
+#   YOUR-DATA-DIR    the path `echo $DATA` prints on the login node (fs_root)
+#   YOUR-KEY         the ssh key file the certificate is issued for (the certificate command below)
+#   YOUR-START-DATE  your project's start date, YYYY-MM-DD (budget probe)
+# No `limit:` here: this site draws on the musica-vie pool.
+# Install all three MUSICA recipes: the token pool this site draws on is declared in musica-vie.
+#
+# MUSICA is three independent SLURM clusters (musica-vie, musica-inn, musica-lnz), each with its own
+# controller and slurmdbd; never pass `-M`.
+#
+# Access is certificate-gated: a step-ca ssh user certificate, observed lifetime 16 h, issued by an
+# ACOnet + 2FA web login. Between renewals every BatchMode probe fails with "Permission denied
+# (publickey)": that is a lapsed cert, not a broken key. One renewal covers all three sites. Renew with
+#   step ssh certificate --context asc --console --no-password --insecure YOUR-USER ~/.ssh/YOUR-KEY
+# (~/.ssh/YOUR-KEY = the key the certificate is issued for), which prints a URL to open on any device.
+name: musica-lnz
+scheduler: slurm
+ssh: lnz-musica
+label: "MUSICA Linz (ASC, Austria)"
+auth_hint: "cert lapsed — renew the 16 h ssh certificate (step ssh certificate --context asc …, web+2FA)"
+
+# $DATA per site ($HOME is 10 GB; scratch is not backed up), a directory under /data named after the
+# project number and the login. SLURM does not expand '~' in #SBATCH --output, so this must stay an
+# absolute path.
+fs_root: YOUR-DATA-DIR
+
+internet:
+  login: true                 # login node reaches the internet
+  compute: true               # compute nodes too; IPv4 only, no IPv6 route
+
+# Same account and the same shared token pool as musica-vie (see the billing notes there). The limit
+# and end date are recorded on musica-vie only.
+# `pool: musica-vie` means this allocation has no limit of its own: the row shows the GPU-h used on
+# this site only, marked as drawing on the musica-vie pool. The musica-vie row counts it in the balance.
+allocations:
+  YOUR-PROJECT:
+    account: YOUR-PROJECT
+    units: gpu-h
+    pool: musica-vie
+    current: true
+
+defaults:
+  partition: zen4_0768_h100x4   # GPU partition; QOS of the same name (the default QOS is the CPU one)
+
+node_overview: [zen4_0768, zen4_0768_h100x4]   # GRES gpu:h100:4; musica_login ignored
+
+# The probe counts GPU-hours with `sreport -T gres/gpu` (accepted on all three sites). `billing` is not
+# usable here: the partitions set no TRESBillingWeights, so billing is a CPU count and does not follow
+# GPU time. CPU-only jobs also cost tokens (ASC docs) but are not counted.
+# The account-level row is the one with an empty Login cell (`$2==""`); the per-user rows would count
+# the same hours twice. The `account=*` sentinel (no row means nothing used yet: sreport prints no row
+# for an unused account) is printed only after `@@OK`, which only a successful sreport prints, so a
+# failing sreport becomes an ERROR row.
+# `start=` is your project's start date and must cover the whole project, or earlier usage is not
+# counted. This cluster's sreport sees only its own site's usage.
+budget_probe: >-
+  { sreport -nP cluster AccountUtilizationByUser -T gres/gpu -t Hours
+  account=YOUR-PROJECT start=YOUR-START-DATE end=now
+  format=Account,Login,Used 2>/dev/null && echo @@OK; }
+  | awk -F'|' '$2=="" && NF>=3 {printf "account=%s used=%.0f unit=gpu-h\n",$1,$3}
+  /^@@OK$/{ok=1}
+  END{if(ok) print "account=* used=0 unit=gpu-h"}'
+
+accounting: "Tokens (1 token = 1 H100 GPU-h: a full node per the ASC docs, and a comfort-mode gpu:1 job as observed; gpu:2-3, --vanilla and B200 unverified), one pool per project across musica-vie, -inn and -lnz. `used` is this site's own sreport GPU-hours (gres/gpu); CPU-only jobs cost tokens too but are not counted. SLURM sets no limit (no GrpTRESMins)."

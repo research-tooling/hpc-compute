@@ -1,0 +1,12 @@
+@@GPUS
+GPU-0c1a2b3d-4e5f-6a7b-8c9d-0e1f2a3b4c01, 0, 40960
+GPU-0c1a2b3d-4e5f-6a7b-8c9d-0e1f2a3b4c02, 1, 40960
+@@ME
+user2
+@@PROCS
+user3|1902135|826|GPU-0c1a2b3d-4e5f-6a7b-8c9d-0e1f2a3b4c01||
+user3|9591223|420|GPU-0c1a2b3d-4e5f-6a7b-8c9d-0e1f2a3b4c01||
+user3|4170132|690|GPU-0c1a2b3d-4e5f-6a7b-8c9d-0e1f2a3b4c01||
+user3|7302433|554|GPU-0c1a2b3d-4e5f-6a7b-8c9d-0e1f2a3b4c01||
+user3|3520911|420|GPU-0c1a2b3d-4e5f-6a7b-8c9d-0e1f2a3b4c01||
+user3|9591223|822|GPU-0c1a2b3d-4e5f-6a7b-8c9d-0e1f2a3b4c02||

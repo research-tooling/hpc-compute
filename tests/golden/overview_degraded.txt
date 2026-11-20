@@ -1,0 +1,17 @@
+HPC OVERVIEW
+
+  ⚠  down: unreachable — ssh: connect to host down port 22: Connection refused
+  ⚠  sparse: unreachable — ssh: connect to host sparse-alias port 22: Connection refused
+  ·  gone: login certificate lapsed — not probed
+
+SERVER  STATUS       AGE  RUN  PEND  NEXT  FREE CAPACITY  REMAINING
+down    unreachable    ?    ?     ?     ?  n/a            ?
+gone    config         -  n/a   n/a   n/a  n/a            n/a
+sparse  unreachable    ?    ?     ?     ?  n/a            n/a
+── no job data from 3 server(s)
+
+SERVER  GRANT  REMAINING  USAGE
+down    -      ?          ?
+gone    -      n/a        login certificate lapsed
+sparse  -      n/a        n/a
+down: failed: ssh: connect to host down port 22: Connection refused

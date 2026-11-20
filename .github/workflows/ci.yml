@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.1
+        with:
+          python-version: ${{ matrix.python-version }}
+      # One test runs the probe commands under zsh as well as bash; it skips itself without zsh.
+      - run: sudo apt-get install --yes --no-install-recommends zsh
+      - run: uv sync --group dev
+      - run: uv run --group dev pytest -q
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.1
+      # Syntax errors, and undefined or unused names (pyflakes).
+      - run: uvx ruff@0.17.5 check --select E9,F .
+      - run: sh -n install.sh

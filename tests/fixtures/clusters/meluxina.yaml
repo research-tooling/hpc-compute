@@ -1,0 +1,64 @@
+# Test fixture: a SLURM cluster with two grants that are monthly node-hour quotas.
+#
+# Each quota resets at the start of the month. This fixture records no `resets` and no `ends`, so
+# its grants stay `unknown`. `myquota` shows Used/Max per resource class.
+name: meluxina
+scheduler: slurm
+ssh: meluxina
+fs_root: /project/home/p1     # fallback; each grant below carries its own
+internet:
+  login: true                # login node reaches GitHub and Hugging Face
+  compute: true              # compute nodes reach wandb and Hugging Face at runtime
+transfer_node: null
+cuda_module: null            # no CUDA module needed: the jax[cuda12] and torch cu12x wheels bring their own CUDA
+
+# Two projects on the same hardware and the same `gpu` partition; only the node-hours left differ.
+# At most one grant may be `current: true`: it is the default account to submit with.
+allocations:
+  p1:
+    account: p1
+    fs_root: /project/home/p1
+    units: node-h
+    limit: 140               # monthly GPU node-hour quota (the GPU "Max" column of myquota)
+    current: true
+  p2:
+    account: p2
+    fs_root: /project/home/p2
+    units: node-h
+    limit: 140               # same monthly quota
+
+partitions: [cpu, gpu, fpga, largemem]      # as listed by sinfo; gpu has 200 nodes (mel2001-2200)
+
+# Partition TIMELIMIT reads "infinite" in sinfo; the real caps come from the QOS
+# (default 48 h, long 6 days, dev and short 6 h, test 30 min). The cap below is the default QOS's.
+partition_time_caps: {gpu: "2-00:00:00"}
+
+defaults:
+  partition: gpu
+  qos: default
+  gres: gpu:1
+  cpus_per_task: 12
+  mem: 32G
+  nodes: 1
+  ntasks: 1
+
+# COLUMNS=200 is required: myquota renders rich text and wraps under a non-tty ssh. It is also
+# rate-limited: a repeat within 10 s prints `[ERROR] Wait at least 10 seconds ...` on stderr only.
+budget_cmd: "COLUMNS=200 myquota"
+# myquota emits ANSI color even without a TTY, so the probe strips the escapes first. The one call
+# prints every project's row (COMPUTE section, one `p<digits>` row each); the probe emits the GPU
+# node-hour pair per row.
+budget_probe: >-
+  COLUMNS=200 myquota 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | awk '
+  /^\[ERROR\]/{print; exit}
+  /DATA ALLOCATIONS/{exit}
+  /^p[0-9]/{n=0; for(i=2;i<=NF;i++) if($i ~ /^[0-9]+([.][0-9]+)?$/) v[++n]=$i;
+  if(n>=3) printf "account=%s used=%s limit=%s unit=node-h\n", $1, v[2], v[3]}'
+accounting: "EuroHPC node-h, 140/month per project. gpu partition is EXCLUSIVE: 1 node-h = a whole 4x A100-40 node regardless of --gres."
+
+umask: "007"
+
+# --- node reference ------------------------------------------------------------------------------
+# gpu: 200 nodes, 4x A100-SXM4-40GB, 128 logical cores, 480 G allocatable RAM.
+# The gpu partition is OverSubscribe=EXCLUSIVE, so a --gres=gpu:1 job still bills the full node;
+# a job that uses one GPU of four wastes three quarters of what it is billed.

@@ -1,0 +1,76 @@
+# Test fixture: a SLURM cluster reached with a short-lived ssh certificate, with two grants metered
+# in node-hours and no end date.
+#
+# The ssh login certificate lasts about 10 h and is renewed through a web login with 2FA, so the
+# cluster shows as unreachable between renewals. That is not a broken config. `status: access_expired`
+# would be wrong here: it marks the server out of service, so it would not be probed at all instead
+# of being reported as unreachable.
+name: deucalion
+scheduler: slurm
+ssh: deucalion
+fs_root: /projects                 # projects root; each grant below names its own directory
+
+internet:
+  login: true                # login nodes reach GitHub and Hugging Face and can run `wandb sync` after a job
+  compute: false             # no internet on compute nodes, so jobs need WANDB_MODE=offline, HF_HUB_OFFLINE=1, UV_OFFLINE=1
+transfer_node: null          # login nodes have internet; no separate data mover
+
+cuda_module: CUDA/12.1.1     # the CUDA toolkit module jobs load; sets CUDA_HOME
+
+# accelerate and torchrun misread the SLURM_* variables here and fail with EADDRINUSE at the
+# rendezvous; the launch wrapper unsets them.
+unset_slurm_env: true
+
+# Two grants metered in node-hours, each with its own project directory. `proj1` is the SLURM
+# default account. `ends` is unset on both: the end date is not known, and a guessed date would
+# either hide the 30-day warning or raise a false "grant ended" alert.
+allocations:
+  proj1:
+    account: proj1acct
+    fs_root: /projects/PROJ1
+    units: node-h
+    limit: 1800
+    current: true
+  proj2:
+    account: proj2acct
+    fs_root: /projects/PROJ2
+    units: node-h
+    limit: 1800
+
+# Partition names carry a dev- or normal- prefix; `a100-40` and `a100-80` alone are node types.
+partitions:
+  - dev-a100-40
+  - normal-a100-40
+  - dev-a100-80
+  - normal-a100-80
+
+partition_time_caps:
+  dev-a100-40: "04:00:00"
+  dev-a100-80: "04:00:00"
+  normal-a100-40: "2-00:00:00"
+  normal-a100-80: "2-00:00:00"
+
+defaults:
+  partition: normal-a100-40
+  gres: gpu:a100:1           # GRES is typed here; a bare gpu:1 is rejected
+  cpus_per_task: 1           # billing is CPU-proportional, so CPUs are what a job pays for
+  mem: 32G                   # memory is not billed
+  nodes: 1
+  ntasks: 1
+
+budget_cmd: "COLUMNS=200 billing"
+# `billing` prints one box-drawing row per account: │ <account> │ <used h> │ <limit h> │ <used %> │.
+# The probe normalizes the light `│` to `|` and splits on it; the header (heavy `┃`) and the borders
+# do not match.
+budget_probe: >-
+  COLUMNS=200 billing 2>/dev/null | sed 's/│/|/g' | awk -F'|' 'NF>=5
+  {a=$2; gsub(/ /,"",a); u=$3; l=$4; gsub(/[ ,]/,"",u); gsub(/[ ,]/,"",l);
+  if(a!="" && u ~ /^[0-9]/) printf "account=%s used=%s limit=%s unit=node-h\n", a, u, l}'
+accounting: "EuroHPC node-h, 1800 per account. CPU-proportional: 1 node-h = 32 CPU-h = 1 A100 + its quarter-node CPU share."
+
+umask: "007"
+
+# --- node reference ------------------------------------------------------------------------------
+# a100-40: 17 nodes, 4x A100 40 GB, 128 cores, 484 G  (dev-a100-40 / normal-a100-40)
+# a100-80: 16 nodes, 4x A100 80 GB, 128 cores, 484 G  (dev-a100-80 / normal-a100-80)
+# Partitions are OverSubscribe=NO (not exclusive): one GPU per task, SLURM packs the rest of the node.

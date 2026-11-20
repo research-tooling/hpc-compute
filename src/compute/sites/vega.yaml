@@ -1,0 +1,88 @@
+# vega — IZUM Maribor (EuroHPC), Slovenia. SLURM.
+# Save as ~/.config/compute/clusters/vega.yaml, add an ssh alias `vega` (login.vega.izum.si)
+# to ~/.ssh/config, fill in every value listed here, then run `hpc doctor`:
+#   YOUR-PROJECT     your SLURM account (allocation key, account, budget probe)
+#   YOUR-USER        your login (fs_root)
+#   YOUR-LIMIT       your grant's size in GPU-h: uncomment `limit:` and set it (the probe prints usage only)
+#   YOUR-START-DATE  your grant's start date, YYYY-MM-DD (budget probe)
+# Docs: https://doc.vega.izum.si/
+#
+# Access is 2FA-gated: every fresh ssh connection asks for an OTP. Give the `vega` alias
+# `ControlMaster auto` + `ControlPersist yes` in ~/.ssh/config, so every probe here multiplexes
+# through the one master you opened interactively — promptless while it lives. When the master
+# dies (reboot, suspend, network change) BatchMode makes each probe fail in milliseconds with
+# "Permission denied (gssapi-with-mic,keyboard-interactive)". That is not a broken key: reopen with
+# one interactive `ssh vega` (OTP). `auth_hint` below puts that remedy on the server's row in place of
+# the raw denial. `status: access_expired` is not the way to record a dead master: it stops probing
+# entirely, and the master is usually alive.
+name: vega
+scheduler: slurm
+ssh: vega
+auth_hint: "2FA lapsed — run `ssh vega` (OTP)"
+
+# $HOME on the shared CephFS (200 T pool) — fine as the workdir here.
+# SLURM does not expand '~' in #SBATCH --output, so this must stay an absolute path.
+fs_root: /ceph/hpc/home/YOUR-USER
+
+internet:
+  login: true                # login nodes reach the internet
+  compute: true              # so do compute nodes
+
+# A EuroHPC grant, reported here in GPU-h, the unit a job's request is counted in (1 GPU-h = 32 GPU
+# core-h; a GPU node has 4 GPUs). A live grant is not enforced by SLURM (assoc QOS `normal`, no
+# GrpTRESMins): over-budget submits are accepted, so `limit:` here is the only brake. The site later
+# closes a spent grant by moving it to a QOS with GrpTRESMins billing=0.
+# `ends` is left unset: no tool here prints an end date (sreport does not, and the site report's
+# header carries only a refresh date), and a guessed date either silences the 30-day warning or
+# raises a false "grant ENDED" alert. Write it down once you know it.
+allocations:
+  YOUR-PROJECT:
+    account: YOUR-PROJECT
+    units: gpu-h
+    # limit: YOUR-LIMIT      # your grant's size in GPU-h; the probe prints `used` only, so this is the cap
+    current: true
+    # ends: YYYY-MM-DD       # your grant's end date, once known
+
+defaults:
+  partition: gpu             # scope for `hpc nodes vega`
+
+budget_cmd: "/ceph/hpc/bin/accountingreport.sh"
+# `budget_cmd` above is the site tool, kept for manual runs (`ssh vega /ceph/hpc/bin/accountingreport.sh`):
+# a pipe-table refreshed weekly, the only place the center's own numbers appear. The probe does not
+# read it.
+#
+# The probe reads SLURM's own accounting instead. `sreport -T billing` gives billing-hours; Vega
+# bills MAX(CPUs×1, memGB×0.5, GPUs×64) per hour, so 1 GPU-h = 64 billing-h, hence `$3/64` — exact
+# while a job stays at or under 64 CPUs and 128 GB per GPU; a larger request bills more than its
+# GPUs and then reads here as more GPU-h than it ran (the site counts 1 gpu-core-h = 0.5 billing-h).
+# The unit arithmetic is done here because nothing in the tool interprets `units:`: it stores
+# whatever number the line gives, and `limit:` above fills the cap. Rollup lag is ~1 h, not a week.
+# `account=` is a comma-separated list: one call covers every grant, so add each further account of
+# yours to it (`hpc doctor` warns about an allocation the list leaves out). The report is
+# AccountUtilizationByUser because sreport has no ByAccount report (25.05.8 rejects it with "Not valid
+# report", rc=1). It prints an account-level row (empty Login field — what `$2==""` selects) plus
+# per-user rows, which would count the same hours twice without the filter.
+# `start=` is a lower bound on when your grant could have spent anything: set it to your grant's start
+# date. Update it on renewal if a renewed grant keeps the same account name, or the previous period
+# keeps being counted.
+# The `account=*` sentinel (no row means the account is unused, which holds for sreport) is printed
+# only after `@@OK`, which only a successful sreport prints. A missing or refusing sreport prints
+# nothing, so the grants become ERROR rows and `hpc doctor --probe` grades vega BROKEN instead of ok
+# at 0%. One case is not caught: a change in the output's shape with exit status 0 (a padded Login
+# column, say) would read as 0% used; the used= numbers in `hpc doctor --probe` show it.
+# `LC_ALL=C` on the awk: ssh forwards the local LC_NUMERIC (`SendEnv LANG LC_*`), and under a
+# decimal-comma locale awk prints `used=12,5`, which the parser rejects.
+# `-t Hours` truncates <1 billing-h per account; `-t Minutes` with $3/3840 is the exact alternative.
+budget_probe: >-
+  { sreport -nP cluster AccountUtilizationByUser -T billing -t Hours
+  account=YOUR-PROJECT start=YOUR-START-DATE end=now
+  format=Account,Login,Used 2>/dev/null && echo @@OK; }
+  | LC_ALL=C awk -F'|' '$2=="" && NF>=3 {printf "account=%s used=%.1f unit=gpu-h\n",$1,$3/64}
+  /^@@OK$/{ok=1}
+  END{if(ok) print "account=* used=0 unit=gpu-h"}'
+
+accounting: "EuroHPC grant in GPU-h (the site counts GPU core-h; 32 core-h per GPU-h). MAX-form TRES: billing/h = MAX(CPUs×1, memGB×0.5, GPUs×64). At ≤64 CPUs and ≤128 GB per GPU the bill is exactly the GPU term. `used` is SLURM's own sreport (billing-h ÷ 64, ~1 h rollup lag); the site's weekly accountingreport.sh is the center's number, not this one."
+
+# --- node reference ------------------------------------------------------------------------------
+# gpu: 60 nodes, 4x A100 40 GB, 256 threads/node, 503 G RAM/node, owner shared
+#   gn[01-60]; 2x AMD Rome 7H12 (128c/256t); untyped GRES gpu:N; OverSubscribe=NO but shared per-GPU

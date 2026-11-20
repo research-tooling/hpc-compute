@@ -1,0 +1,3 @@
+account=low fairshare=0.900000
+account=acct1 fairshare=0.250000
+account=acct2 fairshare=0.050000

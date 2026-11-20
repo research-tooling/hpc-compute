@@ -1,0 +1,19 @@
+SERVER      GRANT                  REMAINING             USAGE                                        ENDS
+deucalion   proj1 ●                1.4k node-h (80%)     ██░░░░░░░░   20%  360/1.8k node-h            -
+            proj2                  1.7k node-h (95%)     █░░░░░░░░░    5%  90/1.8k node-h             -
+            total (across grants)  3.1k node-h           █░░░░░░░░░   12%  450/3.6k node-h            -
+meluxina    p1 ●                   80 node-h (57%)       ████░░░░░░   43%  60/140 node-h              -
+            p2                     105 node-h (75%)      ██░░░░░░░░   25%  35/140 node-h              -
+            total (across grants)  185 node-h            ███░░░░░░░   34%  95/280 node-h              -
+vale        acct1 ●                no quota              ████████░░ fairshare 0.250 (reduced)         -
+            acct2                  no quota              █████████░ fairshare 0.050 (low priority)    -
+vega        acct1 ●                32k gpu-core-h (33%)  ███████░░░   67%  64k/96k gpu-core-h         -
+            acct2                  84k gpu-core-h (88%)  █░░░░░░░░░   12%  12k/96k gpu-core-h         -
+            total (across grants)  116k gpu-core-h       ████░░░░░░   40%  76k/192k gpu-core-h        -
+altiplano   acct1                  2.4k gpu-h (100%)     ░░░░░░░░░░    0%  0/2.4k gpu-h               2027-04-30 (268d)
+musica-vie  acct1                  2.5k gpu-h (100%)     ░░░░░░░░░░    0%  0/2.5k gpu-h               2027-05-31 (299d)
+musica-inn  acct1                  musica-vie pool       0 gpu-h used                                 -
+musica-lnz  acct1                  musica-vie pool       0 gpu-h used                                 -
+elm         (workstation)          —                     █████░░░░░  46% disk  426G/984G (518G free)  -
+oak         (workstation)          —                     █████░░░░░  46% disk  426G/984G (518G free)  -
+── accounts: deucalion proj1 = proj1acct, proj2 = proj2acct

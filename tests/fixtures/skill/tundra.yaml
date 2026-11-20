@@ -1,0 +1,27 @@
+# Synthetic cluster file of the job-submission skill — invented site, account and host names.
+# The sparse case: no `internet:` block at all, no display_name, no gpu_types_per_node, `ssh_port`
+# explicitly null and a single account. Everything this import needs is either absent or null, so
+# it is the file that proves a missing key is reported rather than crashed on.
+name: tundra
+
+account_default: tun-2026-01
+account_alternatives: []
+
+partition_default: compute
+
+default_chdir: "/work/{account}"
+
+ssh_host: tundra
+ssh_port: null
+
+wallclock_max_hours: 24
+cpus_per_task_default: 4
+mem_default: "16G"
+
+quota_command: "billing"
+quota_parser: "tundra_billing"
+
+env_strategy: uv
+
+notes: |
+  Nothing to say.

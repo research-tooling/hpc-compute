@@ -1,0 +1,45 @@
+# Test fixture: a SLURM cluster reached with a short-lived ssh certificate, with one grant metered in
+# GPU-hours whose usage is read with sreport.
+#
+# The ssh certificate lasts 10 h and is renewed through a web login with 2FA, so `unreachable` rows are
+# normal between renewals and `auth_hint` replaces the raw denial.
+#
+# The grant uses MAX-form TRES with GRES/gpu weight 1.0, so billing-h = GPU-h; the `$3/1` in the awk
+# states that identity. The probe reads SLURM's own `sreport -T billing` via AccountUtilizationByUser
+# (this SLURM has no ByAccount report); the account-level row is the one with an empty Login field.
+# The `account=*` sentinel (no row means no usage) is printed only when sreport exits with success,
+# marked by `@@OK`, so a broken probe yields an error row, not a silent 0%. The site's `projinfo`
+# (last 30 days only) stays as `budget_cmd` for manual runs.
+name: altiplano
+scheduler: slurm
+ssh: altiplano
+label: "Altiplano (invented national center)"
+auth_hint: "cert lapsed — renew the 10 h ssh certificate (web+2FA)"
+fs_root: /scratch/proj/acct1/personal
+internet:
+  login: true
+  compute: true
+
+# `limit` is in GPU-hours: the grant is awarded in node-hours, times 4 GPUs per node. `ends` is the
+# grant's end date. SLURM enforces neither.
+allocations:
+  acct1:
+    account: acct1
+    units: gpu-h
+    limit: 2400
+    ends: 2027-04-30
+    current: true
+
+defaults:
+  partition: gpu
+
+budget_cmd: "projinfo"
+budget_probe: >-
+  { sreport -nP cluster AccountUtilizationByUser -T billing -t Hours
+  account=acct1 start=2026-05-01 end=now
+  format=Account,Login,Used 2>/dev/null && echo @@OK; }
+  | awk -F'|' '$2=="" && NF>=3 {printf "account=%s used=%.0f unit=gpu-h\n",$1,$3/1}
+  /^@@OK$/{ok=1}
+  END{if(ok) print "account=* used=0 unit=gpu-h"}'
+
+accounting: "GPU-hours, MAX-form TRES on the gpu partition: billing/h = MAX(CPUs/64, memGB/120, GPUs×1.0), so within 64 CPUs + 120 GB per GPU the bill is exactly the GPU term — 1 GPU-h per GPU-hour, 4 per node-hour. Per-GPU shared nodes, not exclusive. `used` is SLURM's own sreport (~1 h rollup lag); `projinfo` is the site's last-30-days number with a reliability banner."

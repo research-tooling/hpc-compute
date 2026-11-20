@@ -1,0 +1,56 @@
+# meluxina — LuxProvide (EuroHPC), Luxembourg. SLURM.
+# Save as ~/.config/compute/clusters/meluxina.yaml, add an ssh alias `meluxina` (login.lxp.lu, port 8822)
+# to ~/.ssh/config, fill in every value listed here, then run `hpc doctor`:
+#   YOUR-PROJECT  your project ID, p<digits> (allocation key, account, fs_root)
+# `limit:` is commented out: `myquota` prints your monthly quota.
+#
+# Budget: the GPU grant is a monthly node-hour quota per project that resets at the start of each
+# month (`resets: monthly` below), so used and limit are this month's. Each project still ends with
+# its EuroHPC grant: add `ends:` once the grant letter confirms the date. `myquota` shows Used/Max
+# per resource class. The monthly Max is the site's number and the probe reads it on every run; a
+# `limit:` below would only be shown before the first successful probe.
+name: meluxina
+scheduler: slurm
+ssh: meluxina
+fs_root: /project/home/YOUR-PROJECT     # fallback; each allocation below carries its own
+internet:
+  login: true                # login node reaches GitHub/HF (venv builds fine there)
+  compute: true              # compute nodes reach wandb/HF at runtime
+
+# Several projects on the same hardware and the same `gpu` partition: list each as its own allocation
+# (myquota prints one `p<digits>` row per project) and keep exactly one `current: true`.
+allocations:
+  YOUR-PROJECT:
+    account: YOUR-PROJECT
+    fs_root: /project/home/YOUR-PROJECT
+    units: node-h
+    # limit:                 # not needed: myquota's GPU "Max" column is your monthly quota and takes precedence
+    resets: monthly
+    current: true
+    # ends: 2027-07-31       # example only: the end date of your grant, once confirmed; never guess one
+
+defaults:
+  partition: gpu             # what `hpc nodes meluxina` shows without a `node_overview:`
+
+# COLUMNS=200 is required: myquota is rich-rendered and wraps under non-tty ssh. It is also
+# rate-limited: a repeat within 10 s prints `[ERROR] Wait at least 10 seconds before executing
+# myquota again` on stderr, nothing on stdout, and exits 1 — so don't poll it.
+budget_cmd: "COLUMNS=200 myquota"
+# myquota emits ANSI color even without a TTY, so strip escapes first. The one call prints every
+# project's row (COMPUTE section, one `p<digits>` row each) — emit the GPU node-hour pair per row.
+# After the project name the bare numbers run CPU-used, GPU-used, GPU-max (the `%` tokens
+# self-exclude from the numeric match), so the GPU pair is the 2nd and 3rd. Stop at DATA
+# ALLOCATIONS: everything below is disk, not compute. stderr is merged and an `[ERROR]` line passed
+# through, so the rate-limit message becomes the budget cell's note instead of "no usage row".
+budget_probe: >-
+  COLUMNS=200 myquota 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | awk '
+  /^\[ERROR\]/{print; exit}
+  /DATA ALLOCATIONS/{exit}
+  /^p[0-9]/{n=0; for(i=2;i<=NF;i++) if($i ~ /^[0-9]+([.][0-9]+)?$/) v[++n]=$i;
+  if(n>=3) printf "account=%s used=%s limit=%s unit=node-h\n", $1, v[2], v[3]}'
+accounting: "EuroHPC node-h, a monthly quota per project. The gpu partition is exclusive: 1 node-h = a whole 4x A100-40 node regardless of --gres."
+
+# --- node reference ------------------------------------------------------------------------------
+# gpu: 200 nodes, 4x A100-SXM4-40GB, 128 logical cores, 480 G allocatable RAM.
+# Because the gpu partition is OverSubscribe=EXCLUSIVE, a --gres=gpu:1 job still bills the full node —
+# pack all four GPUs per job or 75% of the budget is thrown away.

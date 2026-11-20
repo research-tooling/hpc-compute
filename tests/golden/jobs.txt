@@ -1,0 +1,37 @@
+SERVER     RUN  PEND      NEXT  AGE  NOTE
+deucalion   14     4    ~1h23m  now
+meluxina     0     0         -  now
+vale         5     1  slot~22m  now
+elm          0     0         -  now  3.6G others
+oak          0     0         -  now
+
+deucalion · jobs: current
+  JOBID            STATE    TIME         NODES  STARTS   QUEUE  NAME / REASON
+  9713599_[0-119]  PENDING  -            1      ~38h53m  ?/96   job1  (Priority)
+  4399521_168      RUNNING  8m/3h00m     1      -        -      job2  gnx908
+  4399521_167      RUNNING  18m/3h00m    1      -        -      job2  gnx908
+  4399521_166      RUNNING  28m/3h00m    1      -        -      job2  gnx912
+  4399521_165      RUNNING  35m/3h00m    1      -        -      job2  gnx895
+  4399521_164      RUNNING  52m/3h00m    1      -        -      job2  gnx895
+  4399521_163      RUNNING  55m/3h00m    1      -        -      job2  gnx911
+  4399521_162      RUNNING  59m/3h00m    1      -        -      job2  gnx884
+  4399521_160      RUNNING  1h02m/3h00m  1      -        -      job2  gnx911
+  4399521_161      RUNNING  1h02m/3h00m  1      -        -      job2  gnx912
+  … and 8 more (--all)
+  ── 14 running · 4 pending · 14 node(s) held · next ~1h23m
+
+vale · jobs: current
+  JOBID           STATE    TIME        NODES  STARTS    QUEUE  NAME / REASON
+  861087_[5-9%5]  PENDING  -           1      slot~22m  1/17   job5  (JobArrayTaskLimit)
+  861087_4        RUNNING  1d8h/1d20h  1      -         -      job5  andesite-h01
+  861087_3        RUNNING  1d8h/1d20h  1      -         -      job5  andesite-h01
+  861087_2        RUNNING  1d8h/1d20h  1      -         -      job5  andesite-h01
+  861087_1        RUNNING  1d8h/1d20h  1      -         -      job5  andesite-h01
+  861087_0        RUNNING  1d8h/1d20h  1      -         -      job5  andesite-h01
+  ── 5 running · 1 pending · 5 node(s) held · next slot frees ~22m
+
+elm · gpus: current
+  others: user3 3.6G (6p)
+  ── none of yours · 6 other proc(s) from 1 user(s) (3.6G) · 76G free of 80G
+
+── 19 running · 5 pending · across 5 server(s) · 0/160G GPU mem on workstations · soonest start ~1h23m

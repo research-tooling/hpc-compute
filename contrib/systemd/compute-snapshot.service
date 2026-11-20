@@ -1,0 +1,14 @@
+[Unit]
+Description=Render a static HTML/text snapshot of the HPC fleet (hpc html)
+Documentation=https://github.com/research-tooling/hpc-compute
+
+[Service]
+Type=oneshot
+# The user manager does not put ~/.local/bin on PATH, and that is where the uv-installed
+# `hpc` shim lives.
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/.local/bin/hpc html
+# One batched ssh round-trip per server, all of them in parallel, 40 s deadline each: a normal run
+# takes ~4 s and the worst case is one wedged host holding its own deadline.
+TimeoutStartSec=90
+Nice=10

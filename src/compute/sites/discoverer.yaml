@@ -1,0 +1,65 @@
+# discoverer — Discoverer+ GPU, Sofia Tech Park (EuroHPC), Bulgaria. SLURM.
+# Save as ~/.config/compute/clusters/discoverer.yaml, add an ssh alias `discoverer` (login-plus.discoverer.bg)
+# to ~/.ssh/config, fill in every value listed here, then run `hpc doctor`:
+#   YOUR-PROJECT  your SLURM account (allocation key, account, fs_root, both budget commands)
+#   YOUR-LIMIT    your grant's GPU-h ceiling: uncomment `limit:` and set it (the probe prints usage only)
+# Docs: https://docs.discoverer.bg/
+name: discoverer
+scheduler: slurm
+ssh: discoverer
+
+# Not the home directory: it has a 2 GB quota, so datasets, caches, venvs and logs all live under the
+# project directory instead.
+fs_root: /valhalla/projects/YOUR-PROJECT
+
+internet:
+  login: true                # both login and compute nodes reach the internet, so live wandb works
+  compute: true
+
+# One EuroHPC grant; the account name doubles as the QOS name here. The site's `normal` association
+# is the default lane every user carries, not a grant, so it is not listed: it has no quota to report,
+# and a listed allocation the probe never prints a row for would show as a budget error.
+allocations:
+  YOUR-PROJECT:
+    account: YOUR-PROJECT
+    fs_root: /valhalla/projects/YOUR-PROJECT
+    current: true
+    units: gpu-h
+    # limit: YOUR-LIMIT      # your grant's GrpTRESMins ceiling on gres/gpu, in GPU-h. A second counter
+                             # (billing-h) runs alongside it and is not shown here: hitting either blocks
+                             # submission (DenyOnLimit). A sweep with a large --mem uses up the billing
+                             # counter much faster than the GPU one: check billing with `budget_cmd` below.
+    # ends: YYYY-MM-DD       # your grant's end date, from the grant letter; set it so expiry warnings
+                             # can fire.
+
+# `common` is the only GPU partition and is the cluster default.
+defaults:
+  partition: common
+
+# Two GPU nodes in total, so 'is the hardware busy' is a real question here, unlike on a national
+# system with thousands of nodes.
+node_overview: [common]
+
+# accountcheck lives behind Lmod and `module` is undefined in a plain ssh subprocess shell, hence the
+# `bash -lc`. The absolute binary path is version-stamped and would break on the next site update, so
+# go through the module rather than pinning it.
+# accountcheck needs the account as a positional argument — written literally (the allocation
+# above names it), since the probe runs verbatim.
+budget_cmd: "bash -lc 'module load accountcheck >/dev/null 2>&1 && accountcheck YOUR-PROJECT'"
+# The probe prints `used` only, so the `limit:` above applies. accountcheck's other figures cannot
+# serve as the limit: its `remaining_resources` stay at the ceiling whatever has been used, and
+# `allocated` is used plus the ceiling.
+# The awk prints the row only when jq printed a value, and exits 1 when it printed nothing (accountcheck
+# failed): the budget then fails for that run and keeps its last reading.
+budget_probe: >-
+  bash -lc 'module load accountcheck >/dev/null 2>&1 && accountcheck YOUR-PROJECT --json'
+  | jq -r '.used_resources["gres/gpu"].value'
+  | awk 'NF {printf "account=YOUR-PROJECT used=%s unit=gpu-h\n", $1; n++} END {exit (n == 0)}'
+accounting: "EuroHPC grant with two ceilings, GPU-h (shown) and billing-h. Billing is a weighted sum of allocated resources per minute (CPU 0.0357/thread, mem 0.25/GB, GPU 1.0), floored to an integer per job (a sum of 5.571 bills 5, so 16 CPUs bill nothing) — --mem is ~97% of the bill at the per-GPU fair share, so a large --mem costs far more than the GPU itself."
+
+# --- node reference ------------------------------------------------------------------------------
+# common: 2x DGX (dgx1, dgx2), 8x H200 141 GB each, 224 logical threads, ~2015 G RAM per node.
+# 15 schedulable `gpu:` GRES cluster-wide — dgx2 has one H200 re-typed as `gpu_biz`, which
+# --gres=gpu:N never draws from, so the node table showing 7 of 8 there is correct, not a fault.
+# Nodes are shared (OverSubscribe=FORCE:4, per-GPU allocation) and `common` is PreemptMode=REQUEUE:
+# jobs can be preempted and requeued mid-run.

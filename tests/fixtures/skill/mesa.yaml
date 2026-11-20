@@ -1,0 +1,50 @@
+# Synthetic cluster file of the job-submission skill — invented site, account and host names.
+# The port case: ssh_host is an alias-shaped name this machine does not define, and the site answers
+# on a non-default port that a compute `ssh:` string cannot carry. Two projects on the same
+# hardware, and a 200-node partition (far too big for a per-node table).
+name: mesa
+display_name: "Mesa (SynthHPC)"
+
+account_default: q900100
+account_alternatives: [q900200]
+
+partition_default: gpu
+partition_alternatives: []
+
+qos_default: default
+qos_alternatives: [long, dev, short, test]
+
+node_exclusive: true
+default_exclude: ""
+default_chdir: "/project/home/{account}/"
+
+login_nodes_regex: '^login[0-9]*\.mesa\.example\.lu$'
+
+ssh_host: mesa
+ssh_port: 8822
+
+internet:
+  login: true
+  compute: true
+
+wallclock_max_hours_by_qos:
+  default: 48
+  long: 144
+wallclock_default_hours: 4
+
+cpus_per_task_default: 12
+mem_default: "32G"
+soft_concurrent_gpu_max: null
+
+quota_command: "myquota"
+quota_parser: "mesa_myquota"
+
+env_strategy: uv
+
+gpu_types_per_node:
+  gpu: {gpus: 4, model: A100, vram_gb: 40, owner: shared, nodes: 200, cpus_per_node: 128, ram_gb: 480}
+
+constraint_aliases: {}
+
+notes: |
+  Two projects on the same gpu partition; remaining node-hours is the only differentiator.
